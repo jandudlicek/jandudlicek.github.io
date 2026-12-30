@@ -1,4 +1,4 @@
-const VERSION="jd-pocasi-v2-pages";
+const VERSION="jd-pocasi-v1-pages";
 const FILES=["NotoSansMono-Regular.woff2", "NotoSerif-Italic.woff2", "NotoSerif-Regular.woff2", "Phosphor-Bold.woff2", "VERSION.txt", "app.js", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon.svg", "index.html", "manifest.webmanifest", "site.css", "sun.js"];
 const OLD=["pocasi-v4-shell-v6"];
 const local=name=>new URL(name,self.registration.scope).href;
