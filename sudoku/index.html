@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="cs" class="h-full">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BkKP2XO6WOEc3kXOiLr2ZoY83hamalKjPY9xBcbXVuw='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>SUDOKU</title>
+  <link id="manifest-link" rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#f5f3eb" id="meta-theme-color">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Sudoku">
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon.svg">
+  <meta name="application-name" content="Sudoku">
+  <meta name="msapplication-TileColor" content="#f5f3eb">
+  <meta name="msapplication-tap-highlight" content="no">
+<link rel="stylesheet" href="./site.css">
+</head>
+<body class="min-h-screen flex items-center justify-center p-2 sm:p-4 md:p-6">
+  <canvas id="confetti-canvas"></canvas>
+  <div class="w-full max-w-5xl mx-auto">
+    <div class="eink-paper rounded-md p-3 sm:p-6 md:p-8 relative overflow-hidden">
+      <div class="pb-3 border-b-2 border-current mb-6 flex items-center justify-center relative">
+        
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-[0.25em] font-serif uppercase text-center">SUDOKU</h1>
+      </div>
+      <main class="w-full flex flex-col items-center space-y-4 font-mono">
+        <div class="w-full eink-border bg-black/5 p-2.5 sm:p-3 rounded-md flex flex-wrap items-center justify-between gap-2.5 text-xs sm:text-sm">
+          <div class="flex flex-wrap items-center gap-1 sm:gap-1.5">
+            <span class="font-semibold uppercase tracking-wider opacity-70 text-[10px] sm:text-xs mr-1">Obtížnost:</span>
+            <button data-diff="very_easy" class="btn-diff eink-border px-2 py-1 rounded font-bold hover:bg-black hover:text-white transition-colors text-[10px] sm:text-xs">Velmi lehká</button>
+            <button data-diff="easy" class="btn-diff eink-border px-2 py-1 rounded font-bold hover:bg-black hover:text-white transition-colors text-[10px] sm:text-xs">Lehká</button>
+            <button data-diff="medium" class="btn-diff eink-border px-2 py-1 rounded font-bold hover:bg-black hover:text-white transition-colors text-[10px] sm:text-xs bg-black text-white">Střední</button>
+            <button data-diff="hard" class="btn-diff eink-border px-2 py-1 rounded font-bold hover:bg-black hover:text-white transition-colors text-[10px] sm:text-xs">Těžká</button>
+            <button data-diff="expert" class="btn-diff eink-border px-2 py-1 rounded font-bold hover:bg-black hover:text-white transition-colors text-[10px] sm:text-xs">Expert</button>
+          </div>
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <div class="font-bold px-2.5 py-1 border border-current rounded flex items-center gap-1 text-xs">
+              <i class="ph-bold ph-timer"></i>
+              <span id="timer-display">00:00</span>
+            </div>
+            <button aria-label="Pauza nebo pokračování" id="btn-pause" class="eink-border p-1.5 rounded hover:bg-black hover:text-white transition-colors" title="Pozastavit hru">
+              <i class="ph-bold ph-pause text-base" id="pause-icon"></i>
+            </button>
+            <button id="btn-new-game" class="eink-border px-2.5 py-1 rounded font-bold hover:bg-black hover:text-white transition-colors text-xs">
+              Nová hra
+            </button>
+            <button id="btn-stats" class="eink-border p-1.5 rounded hover:bg-black hover:text-white transition-colors" title="Statistiky">
+              <i class="ph-bold ph-chart-bar text-base"></i>
+            </button>
+            <button id="btn-settings" class="eink-border p-1.5 rounded hover:bg-black hover:text-white transition-colors" title="Nastavení">
+              <i class="ph-bold ph-gear text-base"></i>
+            </button>
+          </div>
+        </div>
+        <div class="relative w-full flex flex-col justify-center items-center py-1">
+          <div id="pause-screen" class="hidden absolute z-20 inset-0 bg-kindle-paper/95 flex flex-col justify-center items-center rounded-lg border border-current p-4 text-center">
+            <i class="ph-bold ph-pause-circle text-5xl mb-2"></i>
+            <h2 class="text-xl font-bold font-serif mb-3">Hra je pozastavena</h2>
+            <button id="btn-resume" class="px-5 py-2 eink-border font-bold hover:bg-black hover:text-white transition-colors rounded text-sm">
+              Pokračovat ve hře
+            </button>
+          </div>
+          <div id="sudoku-board" class="w-full max-w-[440px] aspect-square rounded-sm overflow-hidden select-none">
+          </div>
+        </div>
+        <div class="grid grid-cols-5 gap-1.5 w-full max-w-[440px] mx-auto">
+          <button aria-label="Zpět" id="btn-undo" class="flex flex-col items-center justify-center p-2 rounded eink-border hover:bg-black hover:text-white transition-colors disabled:opacity-40" title="Zpět (U)">
+            <i class="ph-bold ph-arrow-u-up-left text-lg"></i>
+            <span class="text-[10px] font-bold mt-0.5">Zpět</span>
+          </button>
+          <button id="btn-redo" class="flex flex-col items-center justify-center p-2 rounded eink-border hover:bg-black hover:text-white transition-colors disabled:opacity-40" title="Znovu (R)">
+            <i class="ph-bold ph-arrow-u-up-right text-lg"></i>
+            <span class="text-[10px] font-bold mt-0.5">Znovu</span>
+          </button>
+          <button id="btn-erase" class="flex flex-col items-center justify-center p-2 rounded eink-border hover:bg-black hover:text-white transition-colors" title="Smazat (Delete)">
+            <i class="ph-bold ph-eraser text-lg"></i>
+            <span class="text-[10px] font-bold mt-0.5">Smazat</span>
+          </button>
+          <button id="btn-note" class="relative flex flex-col items-center justify-center p-2 rounded eink-border-thick hover:bg-black hover:text-white transition-colors" title="Režim poznámek (N)">
+            <i class="ph-bold ph-pencil-line text-lg" id="note-icon"></i>
+            <span class="text-[10px] font-bold mt-0.5" id="note-text">Poznámky</span>
+            <span id="note-badge" class="absolute -top-1 -right-1 w-3 h-3 bg-current rounded-full hidden"></span>
+          </button>
+          <button id="btn-hint" class="flex flex-col items-center justify-center p-2 rounded eink-border hover:bg-black hover:text-white transition-colors" title="Nápověda (H)">
+            <i class="ph-bold ph-lightbulb text-lg"></i>
+            <span class="text-[10px] font-bold mt-0.5">Nápověda</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-9 gap-1 w-full max-w-[440px] mx-auto numpad-container">
+          <template id="num-btn-template">
+            <button class="numpad-btn flex flex-col items-center justify-center h-11 rounded eink-border font-bold text-base hover:bg-black hover:text-white transition-colors active:scale-95">
+              <span class="num-val">1</span>
+              <span class="num-count text-[9px] font-normal opacity-70 -mt-1">9</span>
+            </button>
+          </template>
+          <div id="numpad-row" class="contents"></div>
+        </div>
+      </main>
+      <div class="mt-8 pt-4 pb-16 sm:pb-24 eink-border-t text-center font-serif italic text-sm sm:text-base opacity-90 leading-relaxed">
+        „Jediné, o čem musíme rozhodnout, je, co uděláme s časem, který nám byl dán.“
+      </div>
+    </div>
+  </div>
+  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 font-mono">
+    <div class="eink-paper eink-border-thick p-5 rounded-lg max-w-md w-full shadow-2xl">
+      <div class="flex justify-between items-center border-b pb-2 mb-4 border-current">
+        <h3 class="font-serif text-lg font-bold uppercase">Nastavení hry</h3>
+        <button class="btn-close-modal text-xl font-bold p-1">&times;</button>
+      </div>
+      <div class="space-y-4 text-xs sm:text-sm">
+        <label class="flex items-center justify-between cursor-pointer">
+          <span>Zvýrazňovat stejná čísla</span>
+          <input type="checkbox" id="setting-highlight-same" class="w-4 h-4 accent-black" checked>
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span>Zvýrazňovat řádek, sloupec a blok</span>
+          <input type="checkbox" id="setting-highlight-region" class="w-4 h-4 accent-black" checked>
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span>Zobrazovat chybné duplicity</span>
+          <input type="checkbox" id="setting-highlight-errors" class="w-4 h-4 accent-black" checked>
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span>Automaticky odstraňovat poznámky</span>
+          <input type="checkbox" id="setting-auto-remove-notes" class="w-4 h-4 accent-black" checked>
+        </label>
+      </div>
+      <div class="mt-6 flex justify-end">
+        <button class="btn-close-modal px-4 py-1.5 eink-border font-bold hover:bg-black hover:text-white transition-colors rounded text-xs">
+          Zavřít
+        </button>
+      </div>
+    </div>
+  </div>
+  <div id="modal-stats" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 font-mono">
+    <div class="eink-paper eink-border-thick p-5 rounded-lg max-w-md w-full shadow-2xl">
+      <div class="flex justify-between items-center border-b pb-2 mb-4 border-current">
+        <h3 class="font-serif text-lg font-bold uppercase">Statistiky hráče</h3>
+        <button class="btn-close-modal text-xl font-bold p-1">&times;</button>
+      </div>
+      <div id="stats-content" class="space-y-2.5 text-xs sm:text-sm">
+      </div>
+      <div class="mt-6 flex justify-between items-center">
+        <button id="btn-reset-stats" class="text-xs text-red-600 underline hover:opacity-80">
+          Vynulovat
+        </button>
+        <button class="btn-close-modal px-4 py-1.5 eink-border font-bold hover:bg-black hover:text-white transition-colors rounded text-xs">
+          Zavřít
+        </button>
+      </div>
+    </div>
+  </div>
+  <div id="modal-victory" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 font-mono">
+    <div class="eink-paper eink-border-thick p-6 rounded-lg max-w-sm w-full text-center shadow-2xl space-y-3 relative overflow-hidden">
+      <div class="text-5xl mb-1 animate-bounce">🏆</div>
+      <h2 class="font-serif text-2xl font-bold uppercase">Gratulujeme!</h2>
+      <p class="text-xs opacity-90">Úspěšně jste vyřešili hlavolam Sudoku.</p>
+      <div class="eink-border p-3 rounded text-xs space-y-1">
+        <div>Obtížnost: <span id="victory-diff" class="font-bold">Střední</span></div>
+        <div>Čas řešení: <span id="victory-time" class="font-bold">05:20</span></div>
+        <div>Nejlepší čas: <span id="victory-best" class="font-bold">04:12</span></div>
+      </div>
+      <div class="flex flex-col gap-2 pt-2">
+        <button id="btn-victory-new" class="w-full py-2.5 bg-black text-white font-bold rounded-md eink-border transition-colors">
+          Hrát další hru
+        </button>
+      </div>
+    </div>
+  </div>
+<script src="./app.js"></script>
+</body>
+</html>
