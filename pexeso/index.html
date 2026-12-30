@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="cs" class="h-full">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BkKP2XO6WOEc3kXOiLr2ZoY83hamalKjPY9xBcbXVuw='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#f5f3eb">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Pexeso</title>
+  <meta name="theme-color" content="#f5f3eb" id="meta-theme-color">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Pexeso">
+  <meta name="application-name" content="Pexeso">
+  <meta name="msapplication-TileColor" content="#111111">
+<link rel="stylesheet" href="./site.css">
+</head>
+<body class="min-h-screen flex items-center justify-center p-2 sm:p-4 md:p-6">
+  <canvas id="confetti-canvas"></canvas>
+  <div class="w-full max-w-5xl mx-auto">
+    <div class="eink-paper rounded-md p-3 sm:p-6 md:p-8 relative overflow-hidden">
+      <div class="pb-3 border-b-2 border-current mb-6 flex items-center justify-center relative">
+        
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-[0.25em] font-serif uppercase text-center">PEXESO</h1>
+      </div>
+      <main class="w-full flex flex-col items-center">
+        <nav class="w-full mb-4 font-mono">
+          <div class="flex flex-wrap justify-center gap-1.5 sm:gap-2 p-1.5 eink-border rounded-md text-xs sm:text-sm">
+            <button data-action="18330" id="level-btn-0" class="level-tab px-2.5 sm:px-3 py-2 rounded-md transition-all font-bold flex items-center gap-1.5 bg-black text-white eink-border">
+              <span>🐥</span>
+              <span>Dětská 1</span>
+              <span class="border border-current px-1.5 py-0.5 rounded-full text-[10px]">6 karet</span>
+            </button>
+            <button data-action="18426" id="level-btn-1" class="level-tab px-2.5 sm:px-3 py-2 rounded-md transition-all font-bold flex items-center gap-1.5 hover:bg-black/10 eink-border">
+              <span>🐰</span>
+              <span>Dětská 2</span>
+              <span class="border border-current px-1.5 py-0.5 rounded-full text-[10px]">12 karet</span>
+            </button>
+            <button data-action="18522" id="level-btn-2" class="level-tab px-2.5 sm:px-3 py-2 rounded-md transition-all font-bold flex items-center gap-1.5 hover:bg-black/10 eink-border">
+              <span>🦊</span>
+              <span>Dětská 3</span>
+              <span class="border border-current px-1.5 py-0.5 rounded-full text-[10px]">16 karet</span>
+            </button>
+            <button data-action="18618" id="level-btn-3" class="level-tab px-2.5 sm:px-3 py-2 rounded-md transition-all font-bold flex items-center gap-1.5 hover:bg-black/10 eink-border">
+              <span>🧠</span>
+              <span>Dospělá 1</span>
+              <span class="border border-current px-1.5 py-0.5 rounded-full text-[10px]">24 karet</span>
+            </button>
+            <button data-action="18714" id="level-btn-4" class="level-tab px-2.5 sm:px-3 py-2 rounded-md transition-all font-bold flex items-center gap-1.5 hover:bg-black/10 eink-border">
+              <span>🏆</span>
+              <span>Dospělá 2</span>
+              <span class="border border-current px-1.5 py-0.5 rounded-full text-[10px]">36 karet</span>
+            </button>
+          </div>
+        </nav>
+        <div class="w-full eink-border rounded-md p-3 sm:p-4 mb-4 flex flex-wrap items-center justify-between gap-3 font-mono">
+          <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+            <div class="flex items-center gap-2">
+              <i class="ph-bold ph-footprints text-xl"></i>
+              <div>
+                <div class="text-[10px] uppercase font-bold tracking-wider opacity-70">Tahů</div>
+                <div id="moves-count" class="text-base sm:text-lg font-bold leading-none">0</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <i class="ph-bold ph-clock text-xl"></i>
+              <div>
+                <div class="text-[10px] uppercase font-bold tracking-wider opacity-70">Čas</div>
+                <div id="timer-display" class="text-base sm:text-lg font-bold leading-none">00:00</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <i class="ph-bold ph-heart text-xl"></i>
+              <div>
+                <div class="text-[10px] uppercase font-bold tracking-wider opacity-70">Páry</div>
+                <div id="pairs-display" class="text-base sm:text-lg font-bold leading-none">0 / 3</div>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="sound-btn" data-action="18810" class="w-10 h-10 rounded-md eink-border hover:bg-black/10 flex items-center justify-center transition-colors" title="Zapnout/Vypnout zvuk">
+              <i id="sound-icon" class="ph-bold ph-speaker-slash text-lg opacity-50"></i>
+            </button>
+            <button aria-label="Restartovat hru" data-action="18905" class="px-3.5 py-2 eink-border font-bold hover:bg-black hover:text-white transition-colors rounded-md flex items-center gap-2 text-xs sm:text-sm">
+              <i class="ph-bold ph-arrows-clockwise text-lg"></i>
+              <span class="hidden sm:inline">Nová hra</span>
+            </button>
+          </div>
+        </div>
+        <div class="w-full flex-grow flex items-center justify-center mb-2">
+          <div id="game-grid" class="grid gap-2 sm:gap-3 w-full justify-center transition-all duration-300">
+          </div>
+        </div>
+      </main>
+      <div class="mt-8 pt-4 pb-16 sm:pb-24 eink-border-t text-center font-serif italic text-sm sm:text-base opacity-90 leading-relaxed">
+        „Jediné, o čem musíme rozhodnout, je, co uděláme s časem, který nám byl dán.“
+      </div>
+    </div>
+  </div>
+  <div id="victory-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-all duration-300">
+    <div class="eink-paper rounded-md p-6 sm:p-8 max-w-sm w-full text-center transform scale-90 transition-transform duration-300 eink-border-thick relative overflow-hidden" id="modal-card">
+      <div class="text-5xl mb-2 animate-bounce">🎉</div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold font-serif mb-1 uppercase">Skvělá práce!</h2>
+      <p id="level-title-win" class="text-xs sm:text-sm font-mono font-bold tracking-wider mb-4 opacity-80">Dětská úroveň 1</p>
+      <div id="stars-container" class="flex justify-center gap-2 text-3xl mb-6">
+        <i class="ph-fill ph-star"></i>
+        <i class="ph-fill ph-star"></i>
+        <i class="ph-fill ph-star"></i>
+      </div>
+      <div class="eink-border rounded-md p-4 mb-6 grid grid-cols-2 gap-3 font-mono">
+        <div class="text-center">
+          <div class="text-xs opacity-70 font-medium">Celkový čas</div>
+          <div id="final-time" class="text-lg font-bold">00:00</div>
+        </div>
+        <div class="text-center">
+          <div class="text-xs opacity-70 font-medium">Počet tahů</div>
+          <div id="final-moves" class="text-lg font-bold">0</div>
+        </div>
+      </div>
+      <div class="flex flex-col gap-2.5 font-mono">
+        <button data-action="18998" class="w-full py-3 bg-black text-white font-bold rounded-md eink-border transition-colors flex items-center justify-center gap-2">
+          <i class="ph-bold ph-arrows-clockwise text-lg"></i>
+          <span>Hrát znovu</span>
+        </button>
+        <button id="next-level-btn" data-action="19106" class="w-full py-3 eink-border hover:bg-black/10 font-bold rounded-md transition-colors flex items-center justify-center gap-2">
+          <span>Další úroveň</span>
+          <i class="ph-bold ph-arrow-right text-lg"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+<script src="./app.js"></script>
+</body>
+</html>
