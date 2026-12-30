@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="cs" class="h-full">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BkKP2XO6WOEc3kXOiLr2ZoY83hamalKjPY9xBcbXVuw='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#f5f3eb">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Tetris</title>
+  <meta name="theme-color" content="#f5f3eb" id="meta-theme-color">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Tetris">
+  <meta name="application-name" content="Tetris">
+  <meta name="msapplication-TileColor" content="#111111">
+<link rel="stylesheet" href="./site.css">
+</head>
+<body class="min-h-screen flex items-center justify-center p-2 sm:p-4 md:p-6">
+  <div class="w-full max-w-5xl mx-auto">
+    <div class="eink-paper rounded-md p-3 sm:p-6 md:p-8 relative overflow-hidden">
+      <div class="pb-3 border-b-2 border-current mb-6 flex items-center justify-center relative">
+        
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-[0.25em] font-serif uppercase text-center">TETRIS</h1>
+      </div>
+      <main class="w-full flex flex-col items-center">
+        <div class="w-full eink-border rounded-md p-2.5 sm:p-3 mb-4 flex items-center justify-end gap-3 font-mono">
+          <div class="flex items-center gap-2">
+            <button aria-label="Zvuk" id="btn-sound" class="px-2.5 sm:px-3 py-1.5 rounded-md eink-border hover:bg-black/10 flex items-center justify-center transition-colors text-xs sm:text-sm font-bold" title="Zvuk">
+              <i id="sound-icon" class="ph-bold ph-speaker-slash text-lg opacity-50"></i>
+            </button>
+            <button aria-label="Pauza nebo pokračování" id="btn-pause" class="px-3 py-1.5 rounded-md eink-border hover:bg-black/10 flex items-center gap-1.5 transition-colors text-xs sm:text-sm font-bold">
+              <i class="ph-bold ph-pause text-lg"></i>
+              <span class="hidden sm:inline">Pauza</span>
+            </button>
+            <button id="btn-new-game" class="px-3 py-1.5 rounded-md eink-border hover:bg-black hover:text-white transition-colors text-xs sm:text-sm font-bold">
+              Nová hra
+            </button>
+          </div>
+        </div>
+        <div class="w-full flex flex-row justify-center items-start gap-2 sm:gap-4 lg:gap-6">
+          <div class="w-28 sm:w-36 lg:w-44 flex-none flex flex-col justify-start gap-2 sm:gap-3 font-mono">
+            <div class="eink-border rounded-md p-1.5 sm:p-2.5 lg:p-3 text-center">
+              <h2 class="text-[10px] sm:text-xs font-bold tracking-widest uppercase mb-1 sm:mb-2 flex items-center justify-center gap-1">
+                <i class="ph-bold ph-hand"></i> PODRŽET
+              </h2>
+              <div class="flex justify-center items-center h-14 sm:h-16 lg:h-20 eink-border rounded bg-black/5">
+                <canvas id="hold-canvas" width="100" height="100" class="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20"></canvas>
+              </div>
+            </div>
+            <div class="eink-border rounded-md p-1.5 sm:p-2.5 lg:p-3 space-y-1 sm:space-y-2">
+              <div>
+                <span class="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider block opacity-70">SKÓRE</span>
+                <span id="score-val" class="text-sm sm:text-lg lg:text-xl font-bold">0</span>
+              </div>
+              <div class="pt-1 sm:pt-2 eink-border-t">
+                <span class="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider block opacity-70">REKORD</span>
+                <span id="highscore-val" class="text-xs sm:text-base lg:text-lg font-bold">0</span>
+              </div>
+            </div>
+            <div class="eink-border rounded-md p-1.5 sm:p-2.5 lg:p-3 text-center">
+              <h2 class="text-[10px] sm:text-xs font-bold tracking-widest uppercase mb-1 sm:mb-2 flex items-center justify-center gap-1">
+                <i class="ph-bold ph-fast-forward"></i> NÁSLEDUJE
+              </h2>
+              <div class="flex justify-center items-center h-14 sm:h-16 lg:h-20 eink-border rounded bg-black/5">
+                <canvas id="next-canvas" width="100" height="100" class="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20"></canvas>
+              </div>
+            </div>
+            <div class="eink-border rounded-md p-1.5 sm:p-2.5 lg:p-3 space-y-1 sm:space-y-2">
+              <div>
+                <span class="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider block opacity-70">ÚROVEŇ</span>
+                <span id="level-val" class="text-sm sm:text-lg lg:text-xl font-bold">1</span>
+              </div>
+              <div class="pt-1 sm:pt-2 eink-border-t">
+                <span class="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider block opacity-70">ŘÁDKY</span>
+                <span id="lines-val" class="text-xs sm:text-base lg:text-lg font-bold">0</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex-1 min-w-0 flex flex-col items-center">
+            <div class="relative p-1.5 sm:p-2 rounded-md eink-border bg-black/5 w-fit">
+              <canvas id="tetris-canvas" width="300" height="600" class="rounded eink-border max-w-full h-auto max-h-[60vh] sm:max-h-[70vh] bg-transparent cursor-pointer touch-none"></canvas>
+              <div id="overlay-start" class="absolute inset-0 eink-paper rounded-md flex flex-col items-center justify-center p-4 sm:p-6 text-center z-20 eink-border">
+                <i class="ph-bold ph-game-controller text-4xl sm:text-5xl mb-2 sm:mb-3"></i>
+                <h2 class="font-serif text-xl sm:text-3xl font-bold tracking-widest mb-2 uppercase">
+                  TETRIS
+                </h2>
+                <p class="text-[10px] sm:text-xs opacity-80 max-w-xs mb-4 sm:mb-6 font-mono">
+                  Skládej bloky, získej co nejvíce bodů a překonej svůj rekord!
+                </p>
+                <button id="btn-start" class="w-full max-w-xs py-2.5 sm:py-3 px-4 sm:px-6 rounded-md bg-black text-white font-mono text-xs sm:text-sm font-bold tracking-wider eink-border transition-colors">
+                  SPUSTIT HRU
+                </button>
+              </div>
+              <div id="overlay-pause" class="hidden absolute inset-0 eink-paper rounded-md flex flex-col items-center justify-center p-6 text-center z-20 eink-border">
+                <i class="ph-bold ph-pause-circle text-5xl mb-4 animate-bounce"></i>
+                <h2 class="font-serif text-2xl font-bold tracking-widest mb-6 uppercase">PAUZA</h2>
+                <button id="btn-resume" class="w-48 py-3 rounded-md bg-black text-white font-mono text-sm font-bold eink-border transition-colors">
+                  POKRAČOVAT
+                </button>
+              </div>
+              <div id="overlay-gameover" class="hidden absolute inset-0 eink-paper rounded-md flex flex-col items-center justify-center p-4 sm:p-6 text-center z-20 eink-border">
+                <i class="ph-bold ph-x-circle text-4xl sm:text-5xl mb-2 text-red-600"></i>
+                <h2 class="font-serif text-xl sm:text-2xl font-bold mb-1 uppercase tracking-widest">KONEC HRY!</h2>
+                <p class="text-[10px] sm:text-xs opacity-70 mb-3 sm:mb-4 font-mono">Dosáhl jsi vrcholu mřížky</p>
+                <div class="eink-border rounded-md p-3 sm:p-4 w-full max-w-xs mb-4 sm:mb-6 space-y-2 font-mono">
+                  <div class="flex justify-between items-center text-xs">
+                    <span>Konečné skóre:</span>
+                    <span id="final-score" class="text-sm font-bold">0</span>
+                  </div>
+                  <div class="flex justify-between items-center text-xs">
+                    <span>Vyčištěné řádky:</span>
+                    <span id="final-lines" class="text-sm font-bold">0</span>
+                  </div>
+                  <div id="new-highscore-badge" class="hidden pt-2 eink-border-t text-center font-bold text-xs animate-pulse">
+                    🏆 NOVÝ OSOBNÍ REKORD!
+                  </div>
+                </div>
+                <button id="btn-restart" class="w-full max-w-xs py-2.5 sm:py-3 px-4 sm:px-6 rounded-md bg-black text-white font-mono text-xs sm:text-sm font-bold tracking-wider eink-border transition-colors">
+                  HRÁT ZNOVU
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="lg:hidden w-full max-w-md mx-auto mt-4 text-center text-[10px] sm:text-xs font-mono opacity-80">
+          <div class="eink-border px-3 py-2 rounded-md space-y-1">
+            <div class="font-bold uppercase tracking-wider mb-1">📱 Dotykové ovládání:</div>
+            <div class="flex flex-wrap justify-center gap-x-3 gap-y-1">
+              <span><strong>Klepnutí:</strong> Otočit</span>
+              <span><strong>Tažení L/P:</strong> Posun</span>
+              <span><strong>Tažení dolů:</strong> Zrychlit</span>
+              <span><strong>Švihnutí dolů:</strong> Blesk</span>
+              <span><strong>Švihnutí nahoru:</strong> Podržet</span>
+            </div>
+          </div>
+        </div>
+        <div class="hidden lg:block w-full max-w-xl mx-auto mt-6 text-center text-xs font-mono opacity-80">
+          <div class="inline-flex items-center gap-4 eink-border px-4 py-2 rounded-md">
+            <span><kbd class="px-1 py-0.5 eink-border rounded">←</kbd> <kbd class="px-1 py-0.5 eink-border rounded">→</kbd> Pohyb</span>
+            <span><kbd class="px-1 py-0.5 eink-border rounded">↑</kbd> Otočit</span>
+            <span><kbd class="px-1 py-0.5 eink-border rounded">↓</kbd> Zrychlit</span>
+            <span><kbd class="px-1 py-0.5 eink-border rounded">Space</kbd> Blesk</span>
+            <span><kbd class="px-1 py-0.5 eink-border rounded">C</kbd> Podržet</span>
+            <span><kbd class="px-1 py-0.5 eink-border rounded">P</kbd> Pauza</span>
+          </div>
+        </div>
+      </main>
+      <div class="mt-8 pt-4 pb-16 sm:pb-24 eink-border-t text-center font-serif italic text-sm sm:text-base opacity-90 leading-relaxed">
+        „Jediné, o čem musíme rozhodnout, je, co uděláme s časem, který nám byl dán.“
+      </div>
+    </div>
+  </div>
+<script src="./app.js"></script>
+</body>
+</html>
