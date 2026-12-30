@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="cs" class="h-full">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BkKP2XO6WOEc3kXOiLr2ZoY83hamalKjPY9xBcbXVuw='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>PIŠKVORKY</title>
+  <link id="manifest-link" rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#232220" id="meta-theme-color">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Piškvorky">
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon.svg">
+  <meta name="application-name" content="Piškvorky">
+  <meta name="msapplication-TileColor" content="#232220">
+  <meta name="msapplication-tap-highlight" content="no">
+<link rel="stylesheet" href="./site.css">
+</head>
+<body class="min-h-screen flex items-center justify-center p-2 sm:p-4 md:p-6">
+  <div class="w-full max-w-5xl mx-auto">
+    <div class="eink-paper rounded-md p-3 sm:p-6 md:p-8 relative overflow-hidden">
+      <div class="pb-3 border-b-2 border-current mb-6 flex items-center justify-center relative">
+        
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-[0.25em] font-serif uppercase text-center">PIŠKVORKY</h1>
+      </div>
+      <main class="w-full space-y-4">
+        <div class="eink-border bg-black/5 p-3 rounded-md flex flex-wrap items-center justify-between gap-3 text-sm font-sans">
+          <div class="flex items-center gap-4 bg-transparent p-2 px-3 rounded border border-current text-center font-mono text-xs sm:text-sm">
+            <div>
+              <span class="uppercase tracking-wider block opacity-70 font-semibold text-[10px]">Na řadě</span>
+              <div id="turn-display" class="font-bold flex items-center justify-center gap-1">
+                <span id="turn-symbol" class="text-base">X</span>
+                <span id="turn-text" class="text-xs">(Hráč)</span>
+              </div>
+            </div>
+            <div class="h-6 w-px bg-current opacity-30"></div>
+            <div>
+              <span class="uppercase tracking-wider block opacity-70 font-semibold text-[10px]">Skóre</span>
+              <div class="font-bold">
+                <span id="score-x">0</span> : <span id="score-o">0</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button aria-label="Zpět" id="btn-undo" title="Vrátit tah" class="eink-border px-2.5 py-1.5 rounded text-xs sm:text-sm font-mono flex items-center gap-1 hover:bg-black hover:text-white transition-colors">
+              <i class="ph-bold ph-arrow-u-up-left"></i> <span class="hidden sm:inline">Zpět</span>
+            </button>
+            <button aria-label="Střed" id="btn-recenter" title="Vycentrovat plochu" class="eink-border px-2.5 py-1.5 rounded text-xs sm:text-sm font-mono flex items-center gap-1 hover:bg-black hover:text-white transition-colors">
+              <i class="ph-bold ph-crosshair"></i> <span class="hidden sm:inline">Střed</span>
+            </button>
+            <button id="btn-restart" class="eink-border px-2.5 py-1.5 rounded text-xs sm:text-sm font-mono flex items-center gap-1 font-semibold hover:bg-black hover:text-white transition-colors">
+              <i class="ph-bold ph-arrows-clockwise"></i> Nová hra
+            </button>
+          </div>
+        </div>
+        <div class="eink-border bg-black/5 p-3 rounded-md flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm font-mono">
+          <div class="flex items-center gap-2">
+            <span class="font-semibold uppercase tracking-wider opacity-70">Režim:</span>
+            <button id="mode-ai" class="piskvorky-btn eink-border active px-2.5 py-1 rounded font-medium">Proti AI</button>
+            <button id="mode-pvp" class="piskvorky-btn eink-border px-2.5 py-1 rounded font-medium">2 Hráči</button>
+          </div>
+          <div id="difficulty-container" class="flex items-center gap-1 sm:gap-1.5 flex-wrap">
+            <span class="font-semibold uppercase tracking-wider opacity-70 mr-1">Obtížnost:</span>
+            <button data-level="1" class="diff-btn piskvorky-btn eink-border px-2 py-0.5 rounded text-xs">1</button>
+            <button data-level="2" class="diff-btn piskvorky-btn eink-border px-2 py-0.5 rounded text-xs">2</button>
+            <button data-level="3" class="diff-btn piskvorky-btn eink-border active px-2 py-0.5 rounded text-xs">3</button>
+            <button data-level="4" class="diff-btn piskvorky-btn eink-border px-2 py-0.5 rounded text-xs">4</button>
+            <button data-level="5" class="diff-btn piskvorky-btn eink-border px-2 py-0.5 rounded text-xs">5</button>
+          </div>
+          <div id="first-player-container" class="flex items-center gap-1 sm:gap-1.5 flex-wrap">
+            <span class="font-semibold uppercase tracking-wider opacity-70 mr-1">Začíná:</span>
+            <button id="start-x" data-player="X" class="start-player-btn piskvorky-btn eink-border active px-2.5 py-1 rounded font-medium">Hráč (X)</button>
+            <button id="start-o" data-player="O" class="start-player-btn piskvorky-btn eink-border px-2.5 py-1 rounded font-medium">AI (O)</button>
+          </div>
+        </div>
+        <div id="canvas-container" class="relative h-[450px] md:h-[540px] eink-border-thick rounded-md overflow-hidden flex items-center justify-center bg-transparent">
+          <canvas id="game-canvas" class="absolute inset-0 w-full h-full"></canvas>
+          <div class="absolute bottom-3 right-3 bg-kindle-paper/90 border border-current px-2.5 py-1.5 rounded text-[11px] font-mono pointer-events-none hidden sm:block">
+            <i class="ph-bold ph-hand-grabbing"></i> Posun: Tažení &nbsp;|&nbsp; Zoom: Kolečko / Pinch
+          </div>
+          <div id="ai-thinking" class="hidden absolute top-4 bg-black text-white px-4 py-1.5 rounded-full text-xs font-mono font-medium items-center gap-2 shadow-lg z-10">
+            <i class="ph-bold ph-spinner animate-spin"></i> AI přemýšlí...
+          </div>
+        </div>
+      </main>
+      <div class="mt-8 pt-4 pb-16 sm:pb-24 eink-border-t text-center font-serif italic text-sm sm:text-base opacity-90 leading-relaxed">
+        „Jediné, o čem musíme rozhodnout, je, co uděláme s časem, který nám byl dán.“
+      </div>
+    </div>
+  </div>
+  <div id="win-modal" class="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 hidden font-mono">
+    <div class="eink-border-thick eink-paper p-6 sm:p-8 rounded-lg max-w-sm w-full text-center space-y-4 shadow-2xl">
+      <div class="text-4xl">🏆</div>
+      <h2 id="modal-title" class="text-2xl font-bold font-serif">Konec hry</h2>
+      <p id="modal-message" class="text-sm opacity-90">Vyhrál hráč X!</p>
+      <div class="pt-2 flex justify-center gap-3">
+        <button id="modal-restart" class="px-5 py-2 eink-border font-bold hover:bg-black hover:text-white transition-colors rounded text-sm">
+          Hrát znovu
+        </button>
+      </div>
+    </div>
+  </div>
+<script src="./app.js"></script>
+</body>
+</html>
