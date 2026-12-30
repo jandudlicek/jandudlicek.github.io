@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BkKP2XO6WOEc3kXOiLr2ZoY83hamalKjPY9xBcbXVuw='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="theme-color" content="#f5f3eb">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Kompas">
+  <meta name="application-name" content="Kompas">
+  <meta name="description" content="Minimalistický digitální kompas v e-ink stylu.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <title>Kompas</title>
+<link rel="stylesheet" href="./site.css">
+</head>
+<body>
+  <div class="shell">
+    <div class="paper">
+      <header class="header">
+        
+        <h1>KOMPAS</h1>
+      </header>
+      <main>
+        <div class="compass-wrap" role="img" aria-label="Analogový kompas s pevnou stupnicí a otáčivou magnetickou střelkou">
+          <svg class="compass" viewBox="0 0 400 400" aria-hidden="true">
+            <defs>
+              <clipPath id="dialClip"><circle cx="200" cy="200" r="174"/></clipPath>
+            </defs>
+            <circle cx="200" cy="200" r="190" fill="#eeeade" stroke="#111" stroke-width="1.5"/>
+            <circle cx="200" cy="200" r="181" fill="#f5f3eb" stroke="#111" stroke-width="1.2"/>
+            <circle class="dial-ring" cx="200" cy="200" r="169"/>
+            <circle class="inner-ring" cx="200" cy="200" r="133"/>
+            <g id="ticks" clip-path="url(#dialClip)"></g>
+            <g id="degreeLabels"></g>
+            <g class="directions">
+              <text class="direction north" x="200" y="54">S</text>
+              <text class="direction" x="346" y="205">V</text>
+              <text class="direction" x="200" y="352">J</text>
+              <text class="direction" x="54" y="205">Z</text>
+              <text class="direction" x="303" y="99">SV</text>
+              <text class="direction" x="303" y="302">JV</text>
+              <text class="direction" x="97" y="302">JZ</text>
+              <text class="direction" x="97" y="99">SZ</text>
+            </g>
+            <g id="needle" visibility="hidden" transform="rotate(0 200 200)">
+              <path class="needle-shadow" d="M200 78 L211 197 L200 322 L189 197 Z" transform="translate(2 2)"/>
+              <path class="needle-north" d="M200 76 L214 200 L200 185 L186 200 Z"/>
+              <path class="needle-south" d="M200 324 L214 200 L200 215 L186 200 Z"/>
+              <path d="M200 76 L200 185" stroke="#fff" stroke-width="1" opacity=".45"/>
+            </g>
+            <circle class="needle-center" cx="200" cy="200" r="9"/>
+            <circle class="needle-center-dot" cx="200" cy="200" r="3"/>
+            <circle class="glass" cx="200" cy="200" r="178"/>
+          </svg>
+        </div>
+        <div class="readout" aria-live="polite">
+          <span id="heading" class="degrees">—</span><span class="degree-unit">°</span>
+        </div>
+        <p id="directionName" class="direction-name">Čekám na senzor</p>
+        <div class="rule"></div>
+        <p id="status" class="status" role="status">Pro měření povol přístup k orientaci zařízení. Telefon drž vodorovně.</p>
+        <div class="actions">
+          <button id="startButton" class="primary" type="button">SPUSTIT KOMPAS</button>
+          <button id="calibrateButton" type="button" hidden>JAK KALIBROVAT</button>
+        </div>
+        <p class="fineprint">Kompas ukazuje magnetický sever. Přesnost ovlivňuje kov, magnety, elektronika a pouzdro telefonu. Pro lepší výsledek drž zařízení mimo tyto zdroje rušení.</p>
+      </main>
+      <footer class="footer">„Jediné, o čem musíme rozhodnout, je, co uděláme s časem, který nám byl dán.“</footer>
+    </div>
+  </div>
+<script src="./app.js"></script>
+</body>
+</html>
