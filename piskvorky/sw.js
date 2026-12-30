@@ -1,4 +1,4 @@
-const VERSION="jd-piskvorky-v2-pages";
+const VERSION="jd-piskvorky-v1-pages";
 const FILES=["NotoSansMono-Regular.woff2", "NotoSerif-Italic.woff2", "NotoSerif-Regular.woff2", "Phosphor-Bold.woff2", "VERSION.txt", "app.js", "icon-192.png", "icon-512.png", "icon.svg", "index.html", "manifest.json", "site.css"];
 const OLD=["piskvorky-v1"];
 const local=name=>new URL(name,self.registration.scope).href;
